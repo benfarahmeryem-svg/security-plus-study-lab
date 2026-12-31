@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Security+ study lab</title>
 <meta name="claude:search" content="A study app for the CompTIA Security+ exam (SY0-801, with SY0-701 weights available). Read short lessons on security, networking and systems, answer practice questions, review flashcards, solve hands-on labs with a firewall and a simulated Linux terminal, and take timed mock exams. Deep green with a network-map progress screen. Also a cert prep course, quiz trainer or exam simulator.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Sec+ lab">
+<meta name="theme-color" content="#00463c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#071d19);--ink:light-dark(#0f2420,#e6f1ec);--soft:light-dark(#4b605a,#a3bab2);--line:light-dark(#cbd8d3,#24453d);--panel:light-dark(#f0f6ea,#0e2a24);--deep:light-dark(#00463c,#00332c);--lime:#e6f5c8;--coral:#ff6f59;--act:light-dark(#00463c,#e6f5c8);--onact:light-dark(#fff,#06231d);--bad:light-dark(#b3301c,#ff9c8b);--badbg:light-dark(#ffe9e4,#3d1a15);--okbg:light-dark(#e6f5c8,#1e4636)}
@@ -78,5 +83,9 @@ details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;f
 <script src="questions.js"></script>
 <script src="labs.js"></script>
 <script src="app.js"></script>
+<script>
+// Offline use on the website. The claude.ai version does not allow service workers and simply goes without.
+if (!window.claude && "serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {} }
+</script>
 </body>
 </html>

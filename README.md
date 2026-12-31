@@ -15,6 +15,13 @@ A free study app for the CompTIA Security+ exam (SY0-801, with SY0-701 domain we
 
 Progress is saved in your browser. The Tutor tab needs Claude, so it works only in the claude.ai version of this app.
 
+## Install it on your phone
+
+- **Android (Chrome):** open the link above, tap the menu, then **Install** or **Add to Home screen**.
+- **iPhone (Safari):** open the link above, tap **Share**, then **Add to Home Screen**.
+
+Open it once while online. After that, everything except the Tutor works offline. Progress stays on each device.
+
 ## Run it on your computer
 
 Download the files and open `index.html`, or run `node serve.js` and go to http://localhost:48173. There is nothing to install or build.
@@ -28,6 +35,7 @@ Download the files and open `index.html`, or run `node serve.js` and go to http:
 | `labs.js` | Lab engines |
 | `lessons.js` | Lessons, flashcards and lab content |
 | `questions.js` | Question bank (add new questions at the end of a list) |
+| `sw.js`, `manifest.webmanifest` | Offline use and installing on a phone |
 | `serve.js` | Small local preview server |
 
 ## Notes
