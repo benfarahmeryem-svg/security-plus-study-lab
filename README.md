@@ -6,11 +6,11 @@ A free study app for the CompTIA Security+ exam (SY0-801, with SY0-701 domain we
 
 ## What it includes
 
-- 41 short lessons on networking, Linux, Windows and the five exam domains
+- 63 short lessons on networking, Linux, Windows and the five exam domains
 - 331 original practice questions with explanations
 - Timed mock exams (90 questions in 90 minutes) weighted like the real exam
 - 23 hands-on labs, including firewall rules, simulated Linux and Windows terminals, network repair, packet captures, phishing analysis and subnetting
-- 90 flashcards with spaced repetition
+- 229 flashcards in six decks with spaced repetition
 - A study plan built around your exam date
 
 Progress is saved in your browser. The Tutor tab needs Claude, so it works only in the claude.ai version of this app.
