@@ -163,7 +163,11 @@ c|arp -a|Show the IP-to-MAC cache
 
 // Labs. type: match (choose for each item), order (put in sequence), or a custom type drawn by app.js
 window.LABS = [
-{ id: "fw", type: "fw", name: "Write a firewall ruleset", tag: "Network", blurb: "Set the rules, then send test packets through them." },
+{ id: "fw", type: "fw", name: "Write a firewall ruleset", tag: "Network", blurb: "Set the rules, then send test packets through them.",
+  fw: { S: ["Any", "Admin 10.0.5.20", "Internet"], D: ["Any", "Web 203.0.113.10", "Database 10.0.9.5"], P: ["Any", "443 HTTPS", "22 SSH", "3306 MySQL"], n: 3,
+    req: "Anyone on the internet may reach the web server by HTTPS. Only the admin PC may use SSH, and only to the web server. Everything else must be blocked.",
+    end: "Two narrow allows followed by deny any any is the pattern behind most good rulesets.",
+    tests: [["Internet", "Web 203.0.113.10", "443 HTTPS", "Allow", "Customer opens the website"], ["Admin 10.0.5.20", "Web 203.0.113.10", "22 SSH", "Allow", "Admin manages the web server"], ["Internet", "Web 203.0.113.10", "22 SSH", "Deny", "Stranger tries SSH on the web server"], ["Internet", "Database 10.0.9.5", "3306 MySQL", "Deny", "Stranger tries the database"], ["Admin 10.0.5.20", "Database 10.0.9.5", "3306 MySQL", "Deny", "Admin PC connects to the database directly"], ["Internet", "Database 10.0.9.5", "443 HTTPS", "Deny", "Stranger scans the database server"]] } },
 { id: "term", type: "term", name: "Investigate a hacked Linux server", tag: "Systems", blurb: "Use a simulated terminal to find the intruder and shut them out." },
 { id: "logs", type: "match", name: "Log detective", tag: "Threats", blurb: "Read real-looking log lines and name the attack.",
   opts: ["Password spraying", "Brute force", "SQL injection", "Directory traversal", "DNS tunneling", "ARP poisoning", "Impossible travel"],
@@ -191,5 +195,133 @@ window.LABS = [
 { id: "place", type: "match", name: "Choose the right tool", tag: "Architecture", blurb: "Pick the technology that solves each problem.",
   opts: ["WAF", "DLP", "NAC / 802.1X", "SIEM", "EDR", "Jump server", "CASB"],
   items: [["Block SQL injection against the online shop", "WAF", "It inspects HTTP content."], ["Stop customer lists leaving by email", "DLP", "It recognizes sensitive content."], ["Prevent unknown laptops joining the office network", "NAC / 802.1X", "The device must authenticate first."], ["Correlate logs from 300 systems", "SIEM", "It collects and correlates centrally."], ["Isolate an infected laptop remotely", "EDR", "Its agent can cut the device off."], ["Give admins one monitored route to servers", "Jump server", "Admin access is concentrated and recorded."], ["Apply policy to staff use of cloud apps", "CASB", "It sits between users and cloud services."]] },
-{ id: "risk", type: "risk", name: "Risk maths drill", tag: "Governance", blurb: "Calculate SLE and ALE from random scenarios." }
+{ id: "risk", type: "risk", name: "Risk maths drill", tag: "Governance", blurb: "Calculate SLE and ALE from random scenarios." },
+{ id: "win", type: "win", name: "Clean up an infected Windows PC", tag: "Systems", blurb: "Use PowerShell to find malware that keeps coming back." },
+{ id: "netfix", type: "net", name: "Fix a broken connection", tag: "Network", blurb: "Diagnose and repair a PC with ipconfig, ping, nslookup and netsh." },
+{ id: "fw2", type: "fw", name: "Contain an infected PC with firewall rules", tag: "Network", blurb: "Rule order matters: block one machine without stopping the office.",
+  fw: { S: ["Any", "Staff PCs", "Infected PC", "Guest Wi-Fi"], D: ["Any", "Internet", "File server"], P: ["Any", "443 HTTPS", "445 SMB", "3389 RDP"], n: 4, group: { "Infected PC": "Staff PCs" },
+    req: "The infected PC belongs to the Staff PCs group and must reach nothing. Everyone else may use HTTPS to the internet. Staff PCs may use SMB to the file server. Everything else must be blocked.",
+    end: "The specific deny has to come before the wider allows, because the first match decides.",
+    tests: [["Staff PCs", "File server", "445 SMB", "Allow", "Staff member opens a shared file"], ["Staff PCs", "Internet", "443 HTTPS", "Allow", "Staff member opens a website"], ["Guest Wi-Fi", "Internet", "443 HTTPS", "Allow", "Guest opens a website"], ["Infected PC", "File server", "445 SMB", "Deny", "Infected PC tries to encrypt shared files"], ["Infected PC", "Internet", "443 HTTPS", "Deny", "Infected PC contacts its controller"], ["Guest Wi-Fi", "File server", "445 SMB", "Deny", "Guest tries the file server"], ["Staff PCs", "File server", "3389 RDP", "Deny", "Staff PC tries remote desktop on the server"], ["Guest Wi-Fi", "Internet", "445 SMB", "Deny", "Guest device sends SMB to the internet"]] } },
+{ id: "hash", type: "hash", name: "Work with real hashes", tag: "Concepts", blurb: "Catch a tampered download, test a weak password and see what a salt does." },
+{ id: "perm", type: "perm", name: "Linux permissions drill", tag: "Systems", blurb: "Unlimited random chmod problems with worked answers." },
+{ id: "phish", type: "match", keep: 1, name: "Dissect a phishing email", tag: "Threats", blurb: "Read the headers, the link and the attachment.",
+  evidence: `Your company's domain: northwind.example   (its DMARC record: v=DMARC1; p=none)
+
+From:         "Payroll Team" <payroll@northwind.example>
+Reply-To:     payroll.update@freemail.test
+Received:     from unknown (HELO mail) [203.0.113.200]
+Authentication-Results: spf=fail; dkim=none; dmarc=fail
+Subject:      Action required today: confirm your bank details
+
+Text:         Your salary will be delayed unless you confirm by 5 pm.
+Link shown:   https://portal.northwind.example
+Link target:  http://portal.northwind.example.login-check.test/a
+Attachment:   Payslip_May.pdf.exe`,
+  items: [
+  ["Which domain would the link really open?", "login-check.test", "Read a host name from the right: the registered domain is the part just before the first slash. Everything on its left can be invented.", ["login-check.test", "northwind.example", "portal.northwind.example", "freemail.test"]],
+  ["The message failed DMARC. Why was it still delivered?", "The policy p=none only monitors", "With p=none the domain owner asks for reports, not blocking.", ["The policy p=none only monitors", "DKIM passed", "The sender used HTTPS", "DMARC checks only attachments"]],
+  ["What is the Reply-To address for?", "Sending answers to the attacker", "The From address is forged, so the attacker needs replies to go somewhere they control.", ["Sending answers to the attacker", "Encrypting the reply", "Proving who sent it", "Unsubscribing"]],
+  ["What is suspicious about the attachment?", "It is a program posing as a PDF", "Windows may hide the last extension, so the user sees Payslip_May.pdf.", ["It is a program posing as a PDF", "It is too large", "PDF files are always malicious", "It has no file name"]],
+  ["An employee typed their password on the fake page. What comes first?", "Reset the password and end all sessions", "Stolen sessions can survive a password change, so revoke them as well. Then check the sign-in logs.", ["Reset the password and end all sessions", "Delete the email and wait", "Reinstall the mail server", "Reply to the sender"]],
+  ["Which change would best stop this kind of spoofing?", "Move DMARC to quarantine, then reject", "First use the reports to confirm that all genuine senders pass SPF or DKIM.", ["Move DMARC to quarantine, then reject", "Remove the SPF record", "Block all external email", "Use a longer subject line"]]] },
+{ id: "nmap", type: "match", keep: 1, name: "Read an Nmap scan", tag: "Threats", blurb: "Decide what is exposed on a public web server and what to fix.",
+  evidence: `$ nmap -sV 10.0.8.15        (authorized scan of the public web server)
+
+PORT      STATE     SERVICE        VERSION
+21/tcp    open      ftp            vsftpd 3.0.5
+22/tcp    open      ssh            OpenSSH 9.6
+80/tcp    open      http           Apache httpd 2.4.49
+443/tcp   open      ssl/http       Apache httpd 2.4.49
+445/tcp   open      microsoft-ds   Samba smbd 4
+3389/tcp  filtered  ms-wbt-server`,
+  items: [
+  ["What must exist before you run this scan?", "Written permission from the owner", "Scanning without authorization can be illegal, even with good intentions.", ["Written permission from the owner", "A public IP address", "An administrator password", "A copy of the source code"]],
+  ["What does 'filtered' on port 3389 mean?", "A firewall is probably dropping the probes", "Nmap got no clear answer. 'Closed' would mean that the host replied and nothing was listening.", ["A firewall is probably dropping the probes", "Remote Desktop is open", "The service has crashed", "The port is encrypted"]],
+  ["Which open service has no place on a public web server?", "445, file sharing", "SMB exposed to the internet has been behind major worm outbreaks. Turn it off or block it.", ["445, file sharing", "443, HTTPS", "80, redirecting to HTTPS", "None of them"]],
+  ["What should replace the service on port 21?", "SFTP over port 22", "FTP sends passwords and files in clear text. SSH is already running here.", ["SFTP over port 22", "Telnet over port 23", "TFTP over port 69", "HTTP over port 80"]],
+  ["Apache 2.4.49 is reported. What is the best next step?", "Look up its CVEs, then update it", "This version has a well-known path traversal flaw, CVE-2021-41773. Confirm it and patch.", ["Look up its CVEs, then update it", "Hide the version and do nothing else", "Change port 80 to 8080", "Reboot the server"]]] },
+{ id: "pcap", type: "match", keep: 1, name: "Read a packet capture", tag: "Network", blurb: "Follow ten packets and spot an infected computer.",
+  evidence: `No  Source          Destination     Proto  Info
+ 1  10.0.3.25       10.0.3.1        DNS    Query A cdn-update.test
+ 2  10.0.3.1        10.0.3.25       DNS    Answer 198.51.100.90
+ 3  10.0.3.25       198.51.100.90   TCP    51544 > 80 [SYN]
+ 4  198.51.100.90   10.0.3.25       TCP    80 > 51544 [SYN, ACK]
+ 5  10.0.3.25       198.51.100.90   TCP    51544 > 80 [ACK]
+ 6  10.0.3.25       198.51.100.90   HTTP   POST /in.php  user=jlee&pass=Spring-2026
+ 7  198.51.100.90   10.0.3.25       HTTP   200 OK
+ 8  10.0.3.25       10.0.3.26       TCP    51560 > 445 [SYN]
+ 9  10.0.3.25       10.0.3.27       TCP    51561 > 445 [SYN]
+10  10.0.3.25       10.0.3.28       TCP    51562 > 445 [SYN]`,
+  items: [
+  ["Which packets are the TCP three-way handshake?", "3, 4 and 5", "SYN, SYN-ACK, ACK. Data can flow only after that.", ["3, 4 and 5", "1, 2 and 3", "6 and 7", "8, 9 and 10"]],
+  ["What does packet 6 reveal?", "A password sent in clear text", "HTTP on port 80 is not encrypted, so anyone on the path can read it.", ["A password sent in clear text", "A software update", "An encrypted login", "A DNS error"]],
+  ["What are packets 8 to 10 most likely doing?", "Looking for other PCs with file sharing", "One host tries port 445 on its neighbours in order. That is typical of worms and lateral movement.", ["Looking for other PCs with file sharing", "Loading a web page", "Renewing an IP address", "Synchronizing the clock"]],
+  ["Which address should be isolated first?", "10.0.3.25", "It is the source of both the leak and the internal scan.", ["10.0.3.25", "10.0.3.1", "10.0.3.26", "198.51.100.90"]],
+  ["Which Wireshark filter shows only this PC's traffic?", "ip.addr == 10.0.3.25", "ip.addr matches the source or the destination.", ["ip.addr == 10.0.3.25", "port = 10.0.3.25", "show host 10.0.3.25", "dns == 10.0.3.25"]]] },
+{ id: "siem", type: "match", keep: 1, name: "Trace a ransomware attack in the SIEM", tag: "Operations", blurb: "Follow a timeline from the first email to locked files.",
+  evidence: `08:42  MAIL      jlee received Invoice_8841.docm from an external sender
+08:47  EDR       PC-114: WINWORD.EXE started powershell.exe -enc SQBFAFgA...
+08:48  FIREWALL  PC-114 > 198.51.100.61:443, repeated every 60 seconds
+09:15  DC01      4720 account created: svc_backup2, by jlee-admin
+09:16  DC01      4728 svc_backup2 added to Domain Admins, by jlee-admin
+10:05  FIREWALL  FS01 > 198.51.100.61:443, 48 GB sent
+10:31  FS01      14,210 files renamed to *.locked
+10:32  FS01      1102 the audit log was cleared`,
+  items: [
+  ["How did the attacker get in?", "A document with a malicious macro", "The .docm file opened in Word, and Word then started PowerShell.", ["A document with a malicious macro", "A brute-force attack on DC01", "A stolen laptop", "A flaw in the firewall"]],
+  ["Which was the first strong sign of compromise?", "Word starting encoded PowerShell at 08:47", "Office programs rarely have a good reason to do this. An alert here would have saved the files.", ["Word starting encoded PowerShell at 08:47", "The email arriving at 08:42", "The renamed files at 10:31", "The cleared log at 10:32"]],
+  ["What was the 08:48 traffic?", "Command-and-control beaconing", "The regular 60-second rhythm is the clue.", ["Command-and-control beaconing", "A video call", "A Windows update", "A denial-of-service attack"]],
+  ["Which events show the attacker gaining lasting control?", "09:15 and 09:16", "A new account in Domain Admins gives a way back in. Its name imitates a service account.", ["09:15 and 09:16", "08:42 and 08:47", "10:05 and 10:31", "Only 10:32"]],
+  ["Why might restoring from backup not end the incident?", "48 GB was stolen before encryption", "The attackers can threaten to publish it. Legal, privacy and notification steps are needed too.", ["48 GB was stolen before encryption", "Backups cannot be restored after ransomware", "The email was already deleted", "The firewall was switched off"]],
+  ["The attacker cleared the log on FS01. Why can you still see its events?", "Logs were forwarded to the SIEM", "Central, separate storage keeps the evidence out of the attacker's reach.", ["Logs were forwarded to the SIEM", "Windows cannot delete logs", "Encryption protected them", "The log was only hidden"]]] },
+{ id: "harden", type: "match", keep: 1, name: "Harden a Linux web server", tag: "Systems", blurb: "Choose a safe value for each risky setting.",
+  evidence: `# /etc/ssh/sshd_config
+PermitRootLogin yes
+PasswordAuthentication yes
+
+# /etc/apache2 settings
+SSLProtocol all
+Options Indexes
+ServerTokens Full
+
+# Services listening on all addresses
+sshd (22)   apache2 (80, 443)   mysqld (3306)`,
+  items: [
+  ["PermitRootLogin", "no", "Admins sign in as themselves and use sudo, which leaves a record of who did what.", ["no", "yes", "without a password", "only at night"]],
+  ["PasswordAuthentication", "no, after installing SSH keys", "Install and test the keys first, or you will lock yourself out.", ["no, after installing SSH keys", "yes, with a short password", "yes, for root only", "no, before installing SSH keys"]],
+  ["SSLProtocol", "TLS 1.2 and 1.3 only", "Older versions of TLS and all versions of SSL have known weaknesses.", ["TLS 1.2 and 1.3 only", "SSL 3.0 and newer", "TLS 1.0 only", "Turn encryption off"]],
+  ["Options Indexes", "-Indexes, to stop directory listings", "Otherwise visitors can browse folders and find backups or configuration files.", ["-Indexes, to stop directory listings", "Leave it as it is", "Indexes for every folder", "Indexes only for /backup"]],
+  ["ServerTokens", "Prod, to reveal less", "It hides the exact version. This slows attackers a little and does not replace patching.", ["Prod, to reveal less", "Full, for honesty", "OS, to show the system", "Major, to show the version"]],
+  ["The database on port 3306, used only by this website", "Listen on 127.0.0.1 only", "The website is on the same machine, so the network never needs to reach the database.", ["Listen on 127.0.0.1 only", "Allow it from the internet", "Move it to port 3307", "Remove its password"]]] },
+{ id: "access", type: "match", keep: 1, name: "Carry out an access review", tag: "Governance", blurb: "Decide what to do with six accounts.",
+  opts: ["Disable the account", "Remove extra rights", "Require MFA", "Rotate the password and limit rights", "Keep as it is"],
+  items: [
+  ["r.khan\nLeft the company 12 days ago. Account enabled.", "Disable the account", "Offboarding should disable access on the last day. Keep the data according to policy."],
+  ["m.silva\nMoved from Finance to Marketing. Groups: Marketing, Finance-Payments. MFA on.", "Remove extra rights", "This is privilege creep. Remove old access as part of every transfer."],
+  ["t.owen\nFinance analyst. Groups: Finance-Read. MFA on. Last sign-in yesterday.", "Keep as it is", "The rights match the job. Record that the review was done."],
+  ["a.novak\nIT administrator. Groups: Domain Admins. MFA off. Last sign-in today.", "Require MFA", "The rights fit the role, but one stolen password would hand over the whole network."],
+  ["svc_print\nPrint service account. Groups: Domain Admins. Password unchanged for 4 years.", "Rotate the password and limit rights", "A print service never needs Domain Admins. A managed service account can rotate the password automatically."],
+  ["j.ruiz\nContractor. Contract ended last month. Last sign-in 3 days ago.", "Disable the account", "A sign-in after the contract ended also needs investigating. Give contractor accounts an expiry date."]] },
+{ id: "cloud", type: "match", keep: 1, name: "Fix a leaking cloud bucket", tag: "Architecture", blurb: "Review a storage policy and close the gaps.",
+  evidence: `Bucket: acme-customer-exports      Contents: customer names, emails, invoices
+
+{ "Effect": "Allow",
+  "Principal": "*",
+  "Action": "s3:*",
+  "Resource": "arn:aws:s3:::acme-customer-exports/*" }
+
+Encryption at rest: on     Access logging: off     Versioning: off
+Used by: one billing application, which only reads files
+Access key of the application: found in a public code repository`,
+  items: [
+  ["What does \"Principal\": \"*\" mean here?", "Anyone on the internet", "Together with Allow, it makes the bucket public.", ["Anyone on the internet", "Only the bucket owner", "All staff of the company", "Nobody"]],
+  ["Encryption at rest is on. Does it stop this leak?", "No, the service decrypts for anyone allowed", "Encryption at rest protects against stolen disks. Here the access policy is the problem.", ["No, the service decrypts for anyone allowed", "Yes, the files are unreadable", "Yes, but only at night", "No, because encryption is illegal"]],
+  ["Which permission should the billing application have?", "Read objects in this bucket only", "Least privilege: s3:GetObject on this one resource, for the application's own role.", ["Read objects in this bucket only", "s3:* on this bucket", "s3:* on every bucket", "Full administrator"]],
+  ["What should happen to the exposed access key?", "Revoke it now and use a temporary role", "Deleting it from the code is not enough. It stays in the repository history, and bots collect keys within minutes.", ["Revoke it now and use a temporary role", "Delete it from the latest version of the code", "Rename the variable", "Make the repository private and keep the key"]],
+  ["Which setting would help you learn who downloaded the files next time?", "Access logging", "Without logs you may have to assume that everything was taken.", ["Access logging", "Versioning", "Compression", "A larger bucket"]],
+  ["Which tool would have warned you about the public bucket?", "Cloud security posture management", "CSPM continuously compares settings with policy.", ["Cloud security posture management", "Antivirus", "A jump server", "A load balancer"]]] },
+{ id: "patch", type: "order", name: "Decide what to patch first", tag: "Operations", blurb: "Rank five vulnerabilities by real risk, highest first.",
+  steps: ["VPN gateway: CVSS 9.8, faces the internet, attackers are exploiting it now", "Public web shop: CVSS 8.8, faces the internet, exploit code published", "Payroll database: CVSS 8.1, internal, reachable by all staff, no known exploit", "Office printer: CVSS 7.5, on an isolated print network", "Old test machine: CVSS 9.8, switched off and waiting for disposal"],
+  why: "Active exploitation and exposure come first, then the value of the data. The test machine has the joint highest score and the lowest real risk." }
 ];
