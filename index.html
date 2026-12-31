@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security+ study lab</title>
+<meta name="claude:search" content="A study app for the CompTIA Security+ exam (SY0-801, with SY0-701 weights available). Read short lessons on security, networking and systems, answer practice questions, review flashcards, solve hands-on labs with a firewall and a simulated Linux terminal, and take timed mock exams. Deep green with a network-map progress screen. Also a cert prep course, quiz trainer or exam simulator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071d19);--ink:light-dark(#0f2420,#e6f1ec);--soft:light-dark(#4b605a,#a3bab2);--line:light-dark(#cbd8d3,#24453d);--panel:light-dark(#f0f6ea,#0e2a24);--deep:light-dark(#00463c,#00332c);--lime:#e6f5c8;--coral:#ff6f59;--act:light-dark(#00463c,#e6f5c8);--onact:light-dark(#fff,#06231d);--bad:light-dark(#b3301c,#ff9c8b);--badbg:light-dark(#ffe9e4,#3d1a15);--okbg:light-dark(#e6f5c8,#1e4636)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:26px}h3{font-size:19px}
+p{margin:0 0 12px;max-width:68ch}a{color:inherit}
+nav{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+nav div{scrollbar-width:none;display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:auto;padding:0 max(2vw,8px)}
+nav a{flex:none;padding:12px;min-height:46px;text-decoration:none;font-weight:500;font-size:15px;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--coral)}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.deep{background:var(--deep);color:#fff}
+button,.btn{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:11px 18px;border-radius:8px;border:1.5px solid var(--act);background:var(--act);color:var(--onact);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.alt,.btn.alt{background:transparent;color:var(--ink)}
+.deep .btn{background:var(--lime);border-color:var(--lime);color:#06231d}.deep .btn.alt{background:transparent;color:#fff;border-color:#ffffff80}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}
+input,select,textarea{font:16px/1.4 Inter,system-ui,sans-serif;min-height:44px;padding:9px 11px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+textarea{width:100%;min-height:96px}
+label{font-weight:500}.f{display:grid;gap:5px}
+.soft{color:var(--soft)}.sm{font-size:14px}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.92em}code{overflow-wrap:anywhere}
+pre{margin:0;overflow-x:auto;white-space:pre;background:#06231d;color:#dff0e6;padding:12px;border-radius:8px}
+/* network map */
+#map{position:relative;height:330px;margin-top:22px}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+#map a{position:absolute;transform:translate(-50%,-50%);width:136px;background:#0a5a4d;border:1.5px solid #ffffff55;border-radius:10px;padding:10px;text-align:center;text-decoration:none;color:#fff;font-size:14px;line-height:1.25;overflow:hidden}
+#map a:hover{border-color:var(--lime)}
+#map a svg{position:static;width:30px;height:30px;display:block;margin:0 auto 4px}
+#map b{display:block;font-size:15px}#map i{position:absolute;left:0;bottom:0;height:5px;background:var(--lime)}
+#map .goal{background:var(--lime);color:#06231d;border-color:var(--lime)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}.figs b{display:block;font:700 32px/1.1 "Inter Tight",sans-serif}
+.list{list-style:none;margin:0;padding:0}.list>li{border-top:1px solid var(--line)}
+.list>li>a{display:flex;justify-content:space-between;gap:14px;padding:13px 4px;text-decoration:none}.list>li>a:hover{background:var(--panel)}
+.list span:last-child{flex:none;color:var(--soft);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:34px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 46px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.bar>div{background:var(--line);height:12px;border-radius:6px;overflow:hidden}.bar>div>div{height:100%;background:light-dark(#00463c,#a9d18f)}
+.bar.low>div>div{background:var(--coral)}
+dl{margin:0 0 20px}dl>div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 20px;padding:9px 0;border-top:1px solid var(--line)}dt{font-weight:600}dd{margin:0}
+.note{background:var(--panel);border-radius:10px;padding:16px 18px;margin:0 auto 16px}.note p:last-child{margin:0}.note.bad{background:var(--badbg)}.note.ok{background:var(--okbg)}
+.read{max-width:760px!important}
+.opt{display:flex;justify-content:flex-start;gap:12px;width:100%;text-align:left;font-weight:500;margin:9px 0;background:var(--bg);color:var(--ink);border-color:var(--line)}
+.opt[aria-pressed=true]{border-color:var(--act);background:var(--panel)}.opt.r{background:var(--okbg);border-color:light-dark(#4c7d1e,#a9d18f);opacity:1}.opt.x{background:var(--badbg);border-color:var(--bad);opacity:1}
+.opt em{margin-left:auto;font-style:normal;font-weight:600;font-size:14px;flex:none}
+.q{font-size:19px;line-height:1.45;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:14px}.grid button{padding:0;background:var(--bg);color:var(--ink);border-color:var(--line);font-size:14px}.grid .a{background:var(--panel);border-color:var(--act)}.grid .g{box-shadow:inset 0 -5px var(--coral)}.grid .c{outline:3px solid var(--act)}
+#card{min-height:210px;display:grid;place-content:center;text-align:center;background:var(--deep);color:#fff;border-radius:14px;padding:26px;margin-bottom:16px}#card b{font:700 32px/1.15 "Inter Tight",sans-serif}#card p{margin:14px auto 0;font-size:19px}
+.step{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.step span{flex:1}.step button{padding:0;width:44px;flex:none}
+.m{padding:14px 0;border-top:1px solid var(--line);display:grid;gap:9px}.m select{width:min(100%,300px)}
+.fw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 0;border-top:1px solid var(--line)}.fw select{width:100%;padding-inline:6px;font-size:16px}
+#tt{height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px 8px 0 0}
+#tf{display:flex;background:#06231d;border-radius:0 0 8px 8px;padding:0 0 8px 12px;align-items:center;color:var(--lime);font-family:ui-monospace,Consolas,monospace}#tf input{flex:1;background:transparent;color:#fff;border:0;font-family:inherit}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 16px;border-radius:10px;margin:10px 0;background:var(--panel)}.msg.u{background:var(--deep);color:#fff;margin-left:12%}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:28px}
+[hidden]{display:none!important}
+@media(max-width:640px){#map{height:540px}.figs{grid-template-columns:1fr 1fr}dl>div{grid-template-columns:1fr}.fw{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="Main"><div>
+<a href="#home">Home</a><a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#labs">Labs</a><a href="#cards">Flashcards</a><a href="#exam">Mock exam</a><a href="#plan">Plan</a><a href="#tutor">Tutor</a>
+</div></nav>
+<main id="v" tabindex="-1" style="outline:0"><div class="band"><h1>Security+ study lab</h1><p>Loading your lessons.</p></div></main>
+<script src="lessons.js"></script>
+<script src="questions.js"></script>
+<script src="labs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
